@@ -1,0 +1,30 @@
+import type { CSSProperties } from "react";
+import { Outlet } from "react-router-dom";
+import { AppSidebar } from "@/shared/components/AppSidebar";
+import { SiteHeader } from "@/shared/components/SiteHeader";
+import { SidebarInset, SidebarProvider } from "@/shared/components/Sidebar";
+
+export function AppShell() {
+  return (
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": "calc(var(--spacing) * 68)",
+          "--header-height": "calc(var(--spacing) * 12)",
+        } as CSSProperties
+      }
+    >
+      <AppSidebar variant="sidebar" />
+      <SidebarInset>
+        <SiteHeader />
+        <div className="flex flex-1 flex-col">
+          <div className="@container/main flex flex-1 flex-col">
+            <div className="flex flex-col gap-(--page-gap) pt-(--page-top) pb-(--page-bottom)">
+              <Outlet />
+            </div>
+          </div>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
