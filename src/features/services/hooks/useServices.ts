@@ -25,13 +25,14 @@ export const useService = (id: string | null, enabled: boolean) =>
 function useServiceMutation<TVariables>(
   mutationFn: (variables: TVariables) => Promise<void>,
   successMessage: string,
+  shouldNotify: (variables: TVariables) => boolean = () => true,
 ) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       await queryClient.invalidateQueries({ queryKey: serviceQueryKeys.all });
-      toast.success(successMessage);
+      if (shouldNotify(variables)) toast.success(successMessage);
     },
     onError: (error: unknown) => toast.error(toApiError(error).message),
   });
@@ -46,16 +47,23 @@ export const useCreateService = () =>
 
 export const useUpdateService = () =>
   useServiceMutation(
-    ({ id, input, image }: { id: string; input: ServiceInput; image?: string | null }) =>
+    ({ id, input, image }: {
+      id: string;
+      input: ServiceInput;
+      image?: string | null;
+      quiet?: boolean;
+    }) =>
       demoServicesApi.update(id, input, image),
     "تم تحديث الخدمة.",
+    ({ quiet }) => !quiet,
   );
 
 export const useUpdateServiceStatus = () =>
   useServiceMutation(
-    ({ id, status }: { id: string; status: ServiceStatus }) =>
+    ({ id, status }: { id: string; status: ServiceStatus; quiet?: boolean }) =>
       demoServicesApi.updateStatus(id, status),
     "تم تحديث حالة الخدمة.",
+    ({ quiet }) => !quiet,
   );
 
 export const useDeleteService = () =>

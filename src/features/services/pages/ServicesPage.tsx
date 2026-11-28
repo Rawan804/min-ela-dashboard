@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 import {
   CheckCircle2,
   CircleSlash2,
@@ -119,9 +120,20 @@ export default function ServicesPage() {
     if (!open) setEditingId(null);
   };
 
-  const saveService = async (input: ServiceInput, image?: string | null) => {
-    if (editingId) await update.mutateAsync({ id: editingId, input, image });
-    else await create.mutateAsync({ input, image });
+  const saveService = async (
+    input: ServiceInput,
+    image?: string | null,
+    status?: ServiceStatus,
+  ) => {
+    if (editingId) {
+      await update.mutateAsync({ id: editingId, input, image, quiet: true });
+      if (status && editing.data?.status !== status) {
+        await updateStatus.mutateAsync({ id: editingId, status, quiet: true });
+      }
+      toast.success("تم تحديث الخدمة.");
+    } else {
+      await create.mutateAsync({ input, image });
+    }
   };
 
   const changeStatus = () => {
@@ -145,7 +157,7 @@ export default function ServicesPage() {
     <>
       <div
         dir="rtl"
-        className="flex min-w-0 flex-col gap-5 px-4 pb-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 sm:px-6 lg:gap-6 lg:px-8"
+        className="service-scroll-context flex min-w-0 flex-col gap-5 px-4 pb-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 sm:px-6 lg:gap-6 lg:px-8"
       >
         <PageHeader
           flush
@@ -251,15 +263,22 @@ export default function ServicesPage() {
                     style={{ animationDelay: `${index * 35}ms` }}
                   >
                     <TableCell className="min-w-64 whitespace-normal py-3">
-                      <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(service)}
+                        aria-label={`تعديل ${service.name}`}
+                        className="group flex w-full items-center gap-3 rounded-lg text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
                         <ServiceImage serviceId={service.id} />
                         <div className="min-w-0">
-                          <p className="font-semibold">{service.name}</p>
+                          <p className="font-semibold transition-colors group-hover:text-primary">
+                            {service.name}
+                          </p>
                           <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                             {service.description || "لا يوجد وصف لهذه الخدمة."}
                           </p>
                         </div>
-                      </div>
+                      </button>
                     </TableCell>
                     <TableCell>
                       <Badge
