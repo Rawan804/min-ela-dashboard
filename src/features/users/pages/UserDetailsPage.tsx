@@ -1,15 +1,13 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { CheckCircle2, ChevronLeft, CircleSlash2, Pencil, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ChevronLeft, CircleSlash2, Pencil } from "lucide-react";
 import {
-  useChangeUserRole,
   useRoles,
   useUpdateUser,
   useUpdateUserStatus,
   useUser,
 } from "../hooks/useUsers";
 import { UserFormDialog, type UserFormValues } from "../components/UserFormDialog";
-import { ChangeRoleDialog } from "../components/ChangeRoleDialog";
 import { UserStatusDialog } from "../components/UserStatusDialog";
 import { UserStatusBadge } from "../components/UserStatusBadge";
 import { UserAvatar } from "../components/UserAvatar";
@@ -23,7 +21,7 @@ import { Badge } from "@/shared/components/Badge";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { Card, CardContent } from "@/shared/components/Card";
 
-type Dialogs = "edit" | "role" | "status" | null;
+type Dialogs = "edit" | "status" | null;
 
 export default function UserDetailsPage() {
   const { userId } = useParams<{ userId: string }>();
@@ -31,7 +29,6 @@ export default function UserDetailsPage() {
   const user = useUser(userId);
   const roles = useRoles();
   const update = useUpdateUser();
-  const changeRole = useChangeUserRole();
   const updateStatus = useUpdateUserStatus();
   const [dialog, setDialog] = useState<Dialogs>(null);
 
@@ -51,11 +48,6 @@ export default function UserDetailsPage() {
     if (!data) return;
     const status: UserStatus = data.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
     updateStatus.mutate({ id: data.id, status }, { onSuccess: close });
-  };
-
-  const confirmRole = (roleId: string) => {
-    if (!data) return;
-    changeRole.mutate({ id: data.id, roleId }, { onSuccess: close });
   };
 
   return (
@@ -133,10 +125,6 @@ export default function UserDetailsPage() {
                     <Pencil />
                     تعديل
                   </Button>
-                  <Button variant="outline" onClick={() => setDialog("role")}>
-                    <ShieldCheck />
-                    تغيير الدور
-                  </Button>
                   <Button
                     variant={data.status === "ACTIVE" ? "destructive" : "default"}
                     disabled={self}
@@ -189,16 +177,6 @@ export default function UserDetailsPage() {
           roles={roles.data ?? []}
           rolesLoading={roles.isLoading}
           onSubmit={saveUser}
-        />
-      )}
-      {data && dialog === "role" && (
-        <ChangeRoleDialog
-          user={data}
-          roles={roles.data ?? []}
-          rolesLoading={roles.isLoading}
-          pending={changeRole.isPending}
-          onConfirm={confirmRole}
-          onClose={close}
         />
       )}
       {data && dialog === "status" && (

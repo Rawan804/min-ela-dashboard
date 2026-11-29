@@ -70,12 +70,6 @@ export const useUpdateUser = () =>
     "تم تحديث بيانات المستخدم.",
   );
 
-export const useChangeUserRole = () =>
-  useUserMutation(
-    ({ id, roleId }: { id: string; roleId: string }) => api.update(id, { roleId }),
-    "تم تغيير دور المستخدم.",
-  );
-
 export const useUpdateUserStatus = () =>
   useUserMutation(
     ({ id, status }: { id: string; status: UserStatus }) => api.updateStatus(id, { status }),

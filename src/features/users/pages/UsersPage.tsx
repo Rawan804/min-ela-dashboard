@@ -9,11 +9,9 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
-  ShieldCheck,
   Users,
 } from "lucide-react";
 import {
-  useChangeUserRole,
   useCreateUser,
   useRoles,
   useUpdateUser,
@@ -21,7 +19,6 @@ import {
   useUsers,
 } from "../hooks/useUsers";
 import { UserFormDialog, type UserFormValues } from "../components/UserFormDialog";
-import { ChangeRoleDialog } from "../components/ChangeRoleDialog";
 import { UserStatusDialog } from "../components/UserStatusDialog";
 import { UserStatusBadge } from "../components/UserStatusBadge";
 import { UserAvatar } from "../components/UserAvatar";
@@ -75,12 +72,10 @@ export default function UsersPage() {
   const roles = useRoles();
   const create = useCreateUser();
   const update = useUpdateUser();
-  const changeRole = useChangeUserRole();
   const updateStatus = useUpdateUserStatus();
 
   const [formOpen, setFormOpen] = useState(() => searchParams.get("create") === "1");
   const [editTarget, setEditTarget] = useState<User | null>(null);
-  const [roleTarget, setRoleTarget] = useState<User | null>(null);
   const [statusTarget, setStatusTarget] = useState<User | null>(null);
 
   const updateParams = useCallback(
@@ -138,14 +133,6 @@ export default function UsersPage() {
     updateStatus.mutate(
       { id: statusTarget.id, status },
       { onSuccess: () => setStatusTarget(null) },
-    );
-  };
-
-  const confirmRole = (newRoleId: string) => {
-    if (!roleTarget) return;
-    changeRole.mutate(
-      { id: roleTarget.id, roleId: newRoleId },
-      { onSuccess: () => setRoleTarget(null) },
     );
   };
 
@@ -301,9 +288,6 @@ export default function UsersPage() {
                             <DropdownMenuItem onClick={() => setEditTarget(user)}>
                               <Pencil />تعديل البيانات
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setRoleTarget(user)}>
-                              <ShieldCheck />تغيير الدور
-                            </DropdownMenuItem>
                             <DropdownMenuItem
                               disabled={self}
                               variant={user.status === "ACTIVE" ? "destructive" : "default"}
@@ -371,17 +355,6 @@ export default function UsersPage() {
           roles={roles.data ?? []}
           rolesLoading={roles.isLoading}
           onSubmit={saveUser}
-        />
-      )}
-      {roleTarget && (
-        <ChangeRoleDialog
-          key={`role-${roleTarget.id}`}
-          user={roleTarget}
-          roles={roles.data ?? []}
-          rolesLoading={roles.isLoading}
-          pending={changeRole.isPending}
-          onConfirm={confirmRole}
-          onClose={() => setRoleTarget(null)}
         />
       )}
       {statusTarget && (
