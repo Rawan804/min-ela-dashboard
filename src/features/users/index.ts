@@ -1,0 +1,4 @@
+export { default as UsersPage } from "./pages/UsersPage";
+export { default as UserDetailsPage } from "./pages/UserDetailsPage";
+export { usersRoutes } from "./routes";
+export type { User } from "@/shared/types";

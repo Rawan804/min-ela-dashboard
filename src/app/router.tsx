@@ -4,6 +4,8 @@ import { overviewRoutes } from "@/features/overview";
 import { servicesRoutes } from "@/features/services";
 import NotFoundPage from "./pages/NotFoundPage";
 import { AppShell } from "@/shared/layout/AppShell";
+import { boxesRoutes } from "@/features/boxes/routes";
+import { usersRoutes } from "@/features/users";
 
 export const router = createBrowserRouter([
   ...authRoutes,
@@ -13,9 +15,11 @@ export const router = createBrowserRouter([
       {
         element: <AppShell />,
         children: [
-          ...overviewRoutes,
-          ...servicesRoutes,
-        ],
+        ...overviewRoutes,
+        ...servicesRoutes,
+        ...boxesRoutes,
+        ...usersRoutes,
+],
       },
     ],
   },
