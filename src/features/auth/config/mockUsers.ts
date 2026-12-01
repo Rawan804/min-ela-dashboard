@@ -8,7 +8,7 @@ type MockUserCredential = {
 
 export const MOCK_USERS: MockUserCredential[] = [
   {
-    email: "admin@minela.com",
+    email: "admin@gmail.com",
     password: "123456",
     user: {
       id: "1",

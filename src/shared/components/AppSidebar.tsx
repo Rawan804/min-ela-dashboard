@@ -43,7 +43,7 @@ const groups: { label: string; items: NavItem[] }[] = [
     items: [
       { title: "الخدمات ", url: "/services", icon: Package, perm: "pricing.manage" },
             { title: "الأسعار ", url: "/pricing", icon:CircleDollarSignIcon, perm: "pricing.manage" },
-      { title: "الباقات", url: "/packages", icon: Boxes, soon: true },
+      { title: "الباقات", url: "/packages", icon: Boxes, perm: "pricing.manage" },
       { title: "المستخدمون والأدوار", url: "/users", icon: Users, soon: true },
       { title: "سجل التدقيق", url: "/audit", icon: ScrollText, soon: true },
     ],

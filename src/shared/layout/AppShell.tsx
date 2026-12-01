@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Outlet } from "react-router-dom";
 import { AppSidebar } from "@/shared/components/AppSidebar";
+import MovingScrollRoad from "@/shared/components/MovingScrollRoad";
 import { SiteHeader } from "@/shared/components/SiteHeader";
 import { SidebarInset, SidebarProvider } from "@/shared/components/Sidebar";
 
@@ -15,6 +16,7 @@ export function AppShell() {
       }
     >
       <AppSidebar variant="sidebar" />
+      <MovingScrollRoad/>
       <SidebarInset>
         <SiteHeader />
         <div className="flex flex-1 flex-col">

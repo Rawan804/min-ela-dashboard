@@ -32,36 +32,94 @@ export type PaginationQuery = {
   limit?: number;
 };
 
+export type PageMeta = {
+  page?: number;
+  pageSize?: number;
+  total?: number;
+};
+
+export type VersionStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+
 export type Service = {
   id?: string;
+  code?: string;
   name?: string;
   description?: string;
-  status?: ServiceStatus;
-  createdAt?: string;
-  updatedAt?: string;
+  isActive?: boolean;
+  publishedVersion?: ServiceVersionSummary | null;
 };
 
 export type ServiceListResponse = {
   data?: Service[];
-  pagination?: Pagination;
+  meta?: PageMeta;
 };
 
 export type ServiceListQuery = PaginationQuery & {
-  status?: ServiceStatus;
+  pageSize?: number;
+  search?: string;
+  isActive?: boolean;
 };
 
 export type CreateServiceRequest = {
+  code: string;
   name: string;
   description?: string;
+  bookingMode?: string;
 };
 
 export type UpdateServiceRequest = {
   name?: string;
   description?: string;
+  isActive?: boolean;
 };
 
-export type UpdateServiceStatusRequest = {
-  status: ServiceStatus;
+export type ServiceComponent = {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | null;
+};
+
+export type ServiceVersionSummary = {
+  id: string;
+  versionNumber: number;
+  status: VersionStatus;
+  bookingMode?: string;
+  publishedAt?: string | null;
+};
+
+export type ServiceVersionComponent = {
+  componentId: string;
+  name?: string;
+  sortOrder: number;
+  isRequired: boolean;
+};
+
+export type ServiceVersion = {
+  id: string;
+  serviceId: string;
+  versionNumber: number;
+  status: VersionStatus;
+  bookingMode?: string;
+  publishedAt?: string | null;
+  components: ServiceVersionComponent[];
+  createdAt?: string;
+};
+
+export type CreateVersionDraftRequest = {
+  copyFromVersionId?: string | null;
+};
+
+export type ReplaceServiceComponentsRequest = {
+  components: Array<{
+    componentId: string;
+    sortOrder: number;
+    isRequired: boolean;
+  }>;
+};
+
+export type PublishServiceVersionRequest = {
+  packageVersionIds?: string[];
 };
 
 export type RentalPricing = {
@@ -248,4 +306,70 @@ export type RetirementRequestListQuery = PaginationQuery & {
 export type DecideRetirementRequest = {
   decision: RetirementDecision;
   decisionReason?: string;
+};
+
+/* ───────── Packages (كما في السويغر) ───────── */
+
+export type PackageVersionSummary = {
+  id: string;
+  versionNumber: number;
+  status: VersionStatus;
+  name?: string;
+  publishedAt?: string | null;
+};
+
+export type ApiPackage = {
+  id: string;
+  code: string;
+  sortOrder: number;
+  isActive: boolean;
+  publishedVersion?: PackageVersionSummary | null;
+};
+
+export type ApiPackageListResponse = {
+  data: ApiPackage[];
+  meta?: PageMeta;
+};
+
+export type PackageDecision = "INCLUDED" | "EXCLUDED";
+
+export type PackageComponentDecisionDto = {
+  serviceComponentId: string;
+  name?: string;
+  decision: PackageDecision;
+};
+
+export type PackageIssueDto = {
+  code: string;
+  severity: "ERROR" | "WARNING";
+  message: string;
+  serviceComponentId?: string | null;
+};
+
+export type PackageVersion = {
+  id: string;
+  packageId: string;
+  versionNumber: number;
+  status: VersionStatus;
+  name?: string;
+  description?: string | null;
+  publishedAt?: string | null;
+  components: PackageComponentDecisionDto[];
+  issues: PackageIssueDto[];
+};
+
+export type CreatePackageRequest = {
+  code: string;
+  name: string;
+  description?: string;
+  sortOrder?: number;
+};
+
+export type UpdatePackageRequest = {
+  sortOrder?: number;
+  isActive?: boolean;
+};
+
+export type ReplacePackageComponentsRequest = {
+  components: Array<{ serviceComponentId: string; decision: PackageDecision }>;
 };

@@ -241,38 +241,167 @@
   animation: home-route-box-float 3.6s ease-in-out infinite;
 }
 
+/* Moving delivery road scrollbar */
+
+
+/* Moving delivery road scrollbar */
+
+.moving-scroll-road {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  left: auto;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 100vh;
+  max-height: none;
+  min-height: 100vh;
+  z-index: 9999;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  opacity: 1;
+}
+
+.moving-scroll-road:hover,
+.moving-scroll-road.is-dragging,
+.moving-scroll-road:focus-visible {
+  opacity: 1;
+}
+
+.moving-scroll-road:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.moving-scroll-road.is-dragging {
+  cursor: grabbing;
+}
+
+.road-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 12px;
+  transform: translateX(-50%);
+  border-radius: 30px;
+  background: color-mix(
+    in srgb,
+    var(--foreground) 7%,
+    transparent
+  );
+  border: 1px solid color-mix(
+    in srgb,
+    var(--foreground) 10%,
+    transparent
+  );
+}
+
+.road-center-line {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+
+  background: repeating-linear-gradient(
+    to bottom,
+    #76C9D5 0px,
+    #76C9D5 9px,
+    transparent 9px,
+    transparent 17px
+  );
+
+  border-radius: 10px;
+}
+
+.road-truck {
+  position: absolute;
+  left: 50%;
+  width: 30px;
+
+  transform: translate(-50%, -50%) rotate(90deg);
+
+  transition: top 80ms linear;
+
+  filter: drop-shadow(0 3px 5px rgb(24 45 64 / 0.2));
+}
+
+.road-truck svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.moving-scroll-road.is-dragging .road-truck {
+  transition: none;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .moving-scroll-road {
+    right: 3px;
+    width: 26px;
+    height: 48vh;
+    min-height: 170px;
+    max-height: 600px;
+  }
+
+  .road-track {
+    width: 9px;
+  }
+
+  .road-truck {
+    width: 24px;
+  }
+}
+
+
+html:has(.moving-scroll-road) {
+  scrollbar-width: none;
+}
+
+html:has(.moving-scroll-road)::-webkit-scrollbar {
+  display: none;
+}
+html:has(.moving-scroll-road)::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .road-truck {
+    transition: none;
+  }
+
+  html:has(.moving-scroll-road) {
+    scroll-behavior: auto;
+  }
+}
+
+
 .service-form-scroll {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--foreground) 18%, transparent) transparent;
 }
 
-.service-form-scroll::-webkit-scrollbar,
-html:has(.service-scroll-context)::-webkit-scrollbar {
-  width: 5px;
+.service-form-scroll::-webkit-scrollbar {
+  width: 2px;
 }
 
-.service-form-scroll::-webkit-scrollbar-track,
-html:has(.service-scroll-context)::-webkit-scrollbar-track {
+.service-form-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.service-form-scroll::-webkit-scrollbar-thumb,
-html:has(.service-scroll-context)::-webkit-scrollbar-thumb {
-  border: 1px solid transparent;
+.service-form-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: color-mix(in srgb, var(--foreground) 18%, transparent);
-  background-clip: padding-box;
+  background: color-mix(in srgb, var(--foreground) 14%, transparent);
 }
 
-.service-form-scroll::-webkit-scrollbar-thumb:hover,
-html:has(.service-scroll-context)::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--foreground) 32%, transparent);
-  background-clip: padding-box;
-}
-
-html:has(.service-scroll-context) {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--foreground) 18%, transparent) transparent;
+.service-form-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--foreground) 24%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

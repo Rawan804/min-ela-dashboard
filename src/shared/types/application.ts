@@ -1,10 +1,8 @@
 import type {
   Box as ApiBox,
-  CreateServiceRequest,
   RetirementRequest as ApiRetirementRequest,
   RetirementRequestStatus,
   Service as ApiService,
-  ServiceStatus,
 } from "./adminApi";
 
 export type AuthRole = "admin" | "operations" | "inventory" | "field_leader";
@@ -16,12 +14,7 @@ export type AuthUser = {
 };
 export type LoginInput = { email: string; password: string };
 
-export type DemoService = Omit<ApiService, "id" | "name" | "status"> & {
-  id: string;
-  name: string;
-  status: ServiceStatus;
-};
-export type DemoServiceInput = CreateServiceRequest;
+export type DemoService = ApiService & { id: string; code: string; name: string };
 
 export type DemoBox = Omit<ApiBox, "id" | "boxNumber" | "status" | "createdAt"> & {
   id: string;
