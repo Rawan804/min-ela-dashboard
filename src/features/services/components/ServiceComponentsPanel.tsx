@@ -1,5 +1,6 @@
+
 import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { Pencil, Layers3 } from "lucide-react";
 import { useServiceComponents } from "../hooks/useServices";
 import { useServiceMutations } from "../hooks/useServiceMutations";
 import type { ServiceComponentDto, ServiceComponentPatch } from "../api/services.types";
@@ -19,42 +20,112 @@ import {
   DialogTitle,
 } from "@/shared/components/Dialog";
 
-/** Read + edit-description dictionary (ADM-021/022). `code` is fixed; components cannot be created. */
 export function ServiceComponentsPanel() {
   const query = useServiceComponents();
   const { updateComponent } = useServiceMutations();
   const [editing, setEditing] = useState<ServiceComponentDto | null>(null);
 
-  if (query.isLoading) return <TableSkeleton columns={4} rows={4} />;
-  if (query.isError) return <ErrorState message={toApiError(query.error).message} onRetry={() => void query.refetch()} />;
+  if (query.isLoading) return <TableSkeleton columns={3} rows={4} />;
+  if (query.isError) {
+    return (
+      <ErrorState
+        message={toApiError(query.error).message}
+        onRetry={() => void query.refetch()}
+      />
+    );
+  }
+
   const items = query.data ?? [];
-  if (items.length === 0) return <EmptyState title="لا توجد مكوّنات" hint="يُدار قاموس المكوّنات من الخادم." />;
+
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        title="لا توجد مكوّنات"
+        hint="يُدار قاموس المكوّنات من الخادم."
+      />
+    );
+  }
 
   return (
     <>
-      <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
-        <Table className="min-w-[640px] table-fixed">
+      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card">
+        <div className="flex items-center justify-between border-b border-border/70 bg-muted/20 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Layers3 className="size-5" />
+            </div>
+            <div>
+              <h3 className="font-semibold">مكوّنات النظام</h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {items.length.toLocaleString("ar-u-nu-latn")} مكوّن مسجل
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <Table className="min-w-[540px] table-fixed">
           <caption className="sr-only">قاموس مكوّنات الخدمات</caption>
-          <colgroup><col className="w-[16%]" /><col className="w-[26%]" /><col className="w-[46%]" /><col className="w-[12%]" /></colgroup>
+
+          <colgroup>
+            <col className="w-[23%]" />
+            <col className="w-[57%]" />
+            <col className="w-[20%]" />
+          </colgroup>
+
           <TableHeader>
-            <TableRow className="bg-muted/40 hover:bg-muted/40">
-              <TableHead scope="col" className="text-start">الرمز</TableHead>
-              <TableHead scope="col" className="text-start">المكوّن</TableHead>
-              <TableHead scope="col" className="text-start">الوصف</TableHead>
-              <TableHead scope="col" className="text-end"><span className="sr-only">الإجراءات</span></TableHead>
+            <TableRow className="bg-muted/30 hover:bg-muted/30">
+              <TableHead className="h-12 px-5 text-start font-semibold">
+                المكوّن
+              </TableHead>
+              <TableHead className="h-12 px-5 text-start font-semibold">
+                الوصف
+              </TableHead>
+              <TableHead className="h-12 px-5 text-end font-semibold">
+                الإجراءات
+              </TableHead>
             </TableRow>
           </TableHeader>
+
           <TableBody>
             {items.map((item) => (
-              <TableRow key={String(item.id)} className="h-16">
-                <TableCell className="px-4 font-mono text-xs" dir="ltr">{item.code}</TableCell>
-                <TableCell className="px-4">
-                  <span className="block truncate font-semibold">{item.nameAr}</span>
-                  <span className="block truncate text-xs text-muted-foreground" dir="ltr" lang="en">{item.nameEn}</span>
+              <TableRow
+                key={String(item.id)}
+                className="group transition-colors hover:bg-muted/20"
+              >
+                <TableCell className="px-5 py-4">
+                  <div className="flex min-w-0 flex-col items-start gap-2">
+                    <span className="font-semibold text-foreground">
+                      {item.nameAr}
+                    </span>
+                    <span
+                      dir="ltr"
+                      className="rounded-md border border-border/70 bg-muted/50 px-2 py-1 font-mono text-[11px] text-muted-foreground"
+                    >
+                      {item.code}
+                    </span>
+                  </div>
                 </TableCell>
-                <TableCell className="px-4 text-muted-foreground"><span className="block truncate" title={item.description ?? undefined}>{item.description || "—"}</span></TableCell>
-                <TableCell className="px-4 text-end">
-                  <Button variant="ghost" size="icon" className="size-9 sm:size-8" aria-label={`تعديل ${item.nameAr}`} onClick={() => setEditing(item)}><Pencil /></Button>
+
+                <TableCell className="px-5 py-4">
+                  <p
+                    className="line-clamp-2 text-sm leading-6 text-muted-foreground"
+                    title={item.description ?? undefined}
+                  >
+                    {item.description || "لا يوجد وصف"}
+                  </p>
+                </TableCell>
+
+                <TableCell className="px-5 py-4 text-end">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 gap-2"
+                    aria-label={`تعديل ${item.nameAr}`}
+                    onClick={() => setEditing(item)}
+                  >
+                    <Pencil className="size-3.5" />
+                    <span>تعديل</span>
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
@@ -66,14 +137,20 @@ export function ServiceComponentsPanel() {
         <ComponentEditDialog
           component={editing}
           onClose={() => setEditing(null)}
-          onSubmit={(patch) => updateComponent.mutateAsync({ id: editing.id, patch })}
+          onSubmit={(patch) =>
+            updateComponent.mutateAsync({ id: editing.id, patch })
+          }
         />
       )}
     </>
   );
 }
 
-function ComponentEditDialog({ component, onClose, onSubmit }: {
+function ComponentEditDialog({
+  component,
+  onClose,
+  onSubmit,
+}: {
   component: ServiceComponentDto;
   onClose: () => void;
   onSubmit: (patch: ServiceComponentPatch) => Promise<unknown>;
@@ -87,16 +164,34 @@ function ComponentEditDialog({ component, onClose, onSubmit }: {
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting) return;
-    if (!nameAr.trim() || !nameEn.trim()) return setError("أدخل الاسم بالعربية والإنكليزية.");
+
+    if (!nameAr.trim() || !nameEn.trim()) {
+      setError("أدخل الاسم بالعربية والإنكليزية.");
+      return;
+    }
 
     const patch: ServiceComponentPatch = {};
-    if (nameAr.trim() !== component.nameAr) patch.nameAr = nameAr.trim();
-    if (nameEn.trim() !== component.nameEn) patch.nameEn = nameEn.trim();
-    if (description.trim() !== (component.description ?? "")) patch.description = description.trim();
-    if (Object.keys(patch).length === 0) return setError("لا توجد تغييرات لحفظها.");
+
+    if (nameAr.trim() !== component.nameAr) {
+      patch.nameAr = nameAr.trim();
+    }
+
+    if (nameEn.trim() !== component.nameEn) {
+      patch.nameEn = nameEn.trim();
+    }
+
+    if (description.trim() !== (component.description ?? "")) {
+      patch.description = description.trim();
+    }
+
+    if (Object.keys(patch).length === 0) {
+      setError("لا توجد تغييرات لحفظها.");
+      return;
+    }
 
     setSubmitting(true);
     setError("");
+
     try {
       await onSubmit(patch);
       onClose();
@@ -112,27 +207,81 @@ function ComponentEditDialog({ component, onClose, onSubmit }: {
       <DialogContent dir="rtl" className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>تعديل المكوّن</DialogTitle>
-          <DialogDescription>الرمز <span dir="ltr" className="font-mono">{component.code}</span> وسلوك المكوّن ثابتان، ويمكن تعديل الاسم والوصف فقط.</DialogDescription>
+          <DialogDescription>
+            يمكنك تعديل الاسم والوصف، بينما يبقى الرمز وسلوك المكوّن ثابتين.
+          </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="comp-name-ar">الاسم بالعربية <span aria-hidden="true" className="text-destructive">*</span></Label>
-              <Input id="comp-name-ar" value={nameAr} onChange={(e) => setNameAr(e.target.value)} required autoFocus />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="comp-name-en">الاسم بالإنكليزية <span aria-hidden="true" className="text-destructive">*</span></Label>
-              <Input id="comp-name-en" dir="ltr" lang="en" className="text-start" value={nameEn} onChange={(e) => setNameEn(e.target.value)} required />
-            </div>
+
+        <form onSubmit={submit} className="space-y-5" noValidate>
+          <div className="rounded-xl bg-muted/40 p-3">
+            <p className="mb-1 text-xs text-muted-foreground">رمز المكوّن</p>
+            <span dir="ltr" className="font-mono text-sm font-semibold">
+              {component.code}
+            </span>
           </div>
+
           <div className="space-y-2">
-            <Label htmlFor="comp-description">الوصف <span className="text-xs font-normal text-muted-foreground">(اختياري)</span></Label>
-            <Textarea id="comp-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+            <Label htmlFor="comp-name-ar">
+              الاسم بالعربية <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="comp-name-ar"
+              value={nameAr}
+              onChange={(e) => setNameAr(e.target.value)}
+              required
+              autoFocus
+            />
           </div>
-          {error && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+
+          <div className="space-y-2">
+            <Label htmlFor="comp-name-en">
+              الاسم بالإنكليزية <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="comp-name-en"
+              dir="ltr"
+              lang="en"
+              className="text-start"
+              value={nameEn}
+              onChange={(e) => setNameEn(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="comp-description">
+              الوصف <span className="text-xs font-normal text-muted-foreground">(اختياري)</span>
+            </Label>
+            <Textarea
+              id="comp-description"
+              rows={4}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="اكتب وصفاً مختصراً للمكوّن..."
+            />
+          </div>
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
+              {error}
+            </p>
+          )}
+
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>إلغاء</Button>
-            <Button type="submit" disabled={submitting}>{submitting ? "جارٍ الحفظ..." : "حفظ"}</Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={submitting}
+            >
+              إلغاء
+            </Button>
+            <Button type="submit" disabled={submitting}>
+              {submitting ? "جارٍ الحفظ..." : "حفظ التغييرات"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
