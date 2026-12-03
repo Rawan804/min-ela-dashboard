@@ -1,409 +1,282 @@
-import { useEffect, useMemo, useState } from "react";
+
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { toast } from "sonner";
-import {
-  CheckCircle2,
-  CircleSlash2,
-  MoreHorizontal,
-  PackageOpen,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-} from "lucide-react";
-import {
-  useCreateService,
-  useDeleteService,
-  useService,
-  useServices,
-  useUpdateService,
-  useUpdateServiceStatus,
-} from "../hooks/useServices";
-import { ServiceFormDialog } from "../components/ServiceFormDialog";
-import { ServiceImage } from "../components/ServiceImage";
-import type {
-  DemoService as Service,
-  DemoServiceInput as ServiceInput,
-  ServiceStatus,
-} from "@/shared/types";
+import { Layers3, Search, ShieldCheck, ShieldX, Wrench } from "lucide-react";
+import { useServices } from "../hooks/useServices";
+import { useServiceMutations } from "../hooks/useServiceMutations";
+import type { ServiceDto } from "../api/services.types";
+import { ServiceFilters, type ServiceStatusFilter } from "../components/ServiceFilters";
+import { SERVICES_TABLE_COLUMNS, ServicesTable } from "../components/ServicesTable";
+import { ServiceForm } from "../components/ServiceForm";
+import { ServiceComponentsPanel } from "../components/ServiceComponentsPanel";
 import { PageHeader } from "@/shared/components/PageHeader";
-import { Button } from "@/shared/components/Button";
-import { Input } from "@/shared/components/Input";
-import { Skeleton } from "@/shared/components/Skeleton";
-import { Card, CardContent } from "@/shared/components/Card";
 import { Badge } from "@/shared/components/Badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/Dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/shared/components/DropdownMenu";
-import { Tabs, TabsList, TabsTrigger } from "@/shared/components/Tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/shared/components/Table";
+import { Button } from "@/shared/components/Button";
+import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
+import { EmptyState, ErrorState, TableSkeleton } from "@/shared/components/ListStates";
+import { toApiError } from "@/shared/api";
+import { servicesDataSource } from "@/shared/config/servicesDataSource";
 
-type ServiceFilter = "all" | ServiceStatus;
+const parseStatus = (value: string | null): ServiceStatusFilter =>
+  value === "active" || value === "inactive" ? value : "all";
 
-const dateFormatter = new Intl.DateTimeFormat("ar-u-nu-latn", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
+function StatCard({
+  title,
+  value,
+  description,
+  icon: Icon,
+  tone = "default",
+}: {
+  title: string;
+  value: number;
+  description: string;
+  icon: React.ElementType;
+  tone?: "default" | "success" | "muted";
+}) {
+  const tones = {
+    default: "bg-primary/10 text-primary",
+    success: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    muted: "bg-muted text-muted-foreground",
+  };
+
+  return (
+    <div className="flex min-w-0 items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 sm:p-5">
+      <div className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}>
+        <Icon className="size-5" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-sm text-muted-foreground">{title}</p>
+        <p className="mt-1 text-2xl font-bold tabular-nums">
+          {value.toLocaleString("ar-u-nu-latn")}
+        </p>
+        <p className="mt-1 truncate text-xs text-muted-foreground">{description}</p>
+      </div>
+    </div>
+  );
+}
 
 export default function ServicesPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const services = useServices();
-  const { data = [], isLoading, isError, refetch } = services;
-  const create = useCreateService();
-  const update = useUpdateService();
-  const updateStatus = useUpdateServiceStatus();
-  const deleteService = useDeleteService();
-  const [filter, setFilter] = useState<ServiceFilter>("all");
-  const [search, setSearch] = useState("");
-  const [formOpen, setFormOpen] = useState(() => searchParams.get("create") === "1");
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [statusTarget, setStatusTarget] = useState<Service | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<Service | null>(null);
-  const editing = useService(editingId, formOpen && Boolean(editingId));
+  const [params, setParams] = useSearchParams();
+  const status = parseStatus(params.get("status"));
+  const [search, setSearch] = useState(params.get("search") ?? "");
 
-  useEffect(() => {
-    if (searchParams.get("create") !== "1") return;
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.delete("create");
-    setSearchParams(nextParams, { replace: true });
-  }, [searchParams, setSearchParams]);
+  const query = useServices();
+  const { update, setActive } = useServiceMutations();
+  const [editing, setEditing] = useState<ServiceDto | null>(null);
+  const [toDisable, setToDisable] = useState<ServiceDto | null>(null);
 
-  const filtered = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase();
-    return data.filter((service) => {
-      const matchesStatus = filter === "all" || service.status === filter;
-      const matchesSearch =
-        !term ||
-        service.name.toLocaleLowerCase().includes(term) ||
-        service.description?.toLocaleLowerCase().includes(term);
-      return matchesStatus && matchesSearch;
-    });
-  }, [data, filter, search]);
+  const allItems = query.data?.data ?? [];
 
-  const counts = {
-    total: data.length,
-    active: data.filter((service) => service.status === "ACTIVE").length,
-    inactive: data.filter((service) => service.status === "INACTIVE").length,
+  const setParam = (key: string, value: string | null) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
   };
 
-  const openNew = () => {
-    setEditingId(null);
-    setFormOpen(true);
-  };
+  const items = useMemo(() => {
+    const needle = search.trim().toLowerCase();
 
-  const openEdit = (service: Service) => {
-    setEditingId(service.id);
-    setFormOpen(true);
-  };
+    return allItems
+      .filter((service) =>
+        status === "all"
+          ? true
+          : status === "active"
+            ? service.isActive
+            : !service.isActive,
+      )
+      .filter(
+        (service) =>
+          !needle ||
+          service.nameAr.toLowerCase().includes(needle) ||
+          service.nameEn.toLowerCase().includes(needle),
+      )
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+  }, [allItems, search, status]);
 
-  const closeForm = (open: boolean) => {
-    setFormOpen(open);
-    if (!open) setEditingId(null);
-  };
+  const activeCount = allItems.filter((service) => service.isActive).length;
+  const inactiveCount = allItems.length - activeCount;
+  const filtered = status !== "all" || search.trim() !== "";
 
-  const saveService = async (
-    input: ServiceInput,
-    image?: string | null,
-    status?: ServiceStatus,
-  ) => {
-    if (editingId) {
-      await update.mutateAsync({ id: editingId, input, image, quiet: true });
-      if (status && editing.data?.status !== status) {
-        await updateStatus.mutateAsync({ id: editingId, status, quiet: true });
-      }
-      toast.success("تم تحديث الخدمة.");
-    } else {
-      await create.mutateAsync({ input, image });
-    }
-  };
-
-  const changeStatus = () => {
-    if (!statusTarget) return;
-    const status: ServiceStatus = statusTarget.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
-    updateStatus.mutate(
-      { id: statusTarget.id, status },
-      { onSuccess: () => setStatusTarget(null) },
-    );
-  };
-
-  const confirmDelete = () => {
-    if (!deleteTarget) return;
-    deleteService.mutate(
-      { id: deleteTarget.id },
-      { onSuccess: () => setDeleteTarget(null) },
-    );
+  const toggle = (service: ServiceDto) => {
+    if (service.isActive) setToDisable(service);
+    else setActive.mutate({ id: service.id, isActive: true });
   };
 
   return (
     <>
       <div
         dir="rtl"
-        className="service-scroll-context flex min-w-0 flex-col gap-5 px-4 pb-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 sm:px-6 lg:gap-6 lg:px-8"
+        className="mx-auto flex min-w-0 w-full max-w-[1600px] flex-col gap-7 px-4 pb-8 sm:px-6 lg:gap-8 lg:px-8"
       >
         <PageHeader
           flush
-          title=" الخدمات"
-          description="إدارة الخدمات المتاحة وحالتها من مكان واحد."
+          title="إدارة الخدمات"
+          description="إدارة الخدمات المتاحة للعملاء، وتنظيم بياناتها ومكوّناتها من مكان واحد."
           actions={
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="border-brand-coral/30 bg-brand-coral/10 text-brand-coral">
+            servicesDataSource === "mock" ? (
+              <Badge
+                variant="outline"
+                className="border-amber-500/30 bg-amber-500/10 text-amber-800"
+              >
                 بيانات تجريبية
               </Badge>
-              <Button onClick={openNew}>
-                <Plus />
-                إضافة خدمة
-              </Button>
-            </div>
+            ) : undefined
           }
         />
 
-        <section aria-label="ملخص الخدمات" className="grid gap-3 sm:grid-cols-3">
-          {[
-            { label: "إجمالي الخدمات", value: counts.total, icon: PackageOpen },
-            { label: "الخدمات النشطة", value: counts.active, icon: CheckCircle2 },
-            { label: "الخدمات غير النشطة", value: counts.inactive, icon: CircleSlash2 },
-          ].map(({ label, value, icon: Icon }, index) => (
-            <Card
-              key={label}
-              className="border-border/70 bg-card/80 py-0 shadow-none transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-500 motion-safe:fill-mode-both"
-              style={{ animationDelay: `${index * 60}ms` }}
-            >
-              <CardContent className="flex items-center justify-between p-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">{label}</p>
-                  <p className="mt-1 text-2xl font-semibold tabular-nums">
-                    {isLoading || isError ? "—" : value.toLocaleString("ar-u-nu-latn")}
-                  </p>
-                </div>
-                <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
-                  <Icon className="size-5" />
-                </span>
-              </CardContent>
-            </Card>
-          ))}
-        </section>
-
-        <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Tabs value={filter} onValueChange={(value) => setFilter(value as ServiceFilter)}>
-            <TabsList>
-              <TabsTrigger value="all">كل الخدمات</TabsTrigger>
-              <TabsTrigger value="ACTIVE">نشطة</TabsTrigger>
-              <TabsTrigger value="INACTIVE">غير نشطة</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <div className="relative w-full sm:max-w-sm">
-            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="ابحث باسم الخدمة أو وصفها"
-              className="ps-9"
-              aria-label="البحث في الخدمات"
+        {query.isSuccess && (
+          <section aria-label="ملخص الخدمات" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <StatCard
+              title="إجمالي الخدمات"
+              value={allItems.length}
+              description="عدد الخدمات المسجلة في النظام"
+              icon={Layers3}
             />
-          </div>
-        </section>
-
-        {isLoading ? (
-          <div className="space-y-3 rounded-xl border border-border/70 bg-card/70 p-5">
-            {[0, 1, 2, 3].map((row) => (
-              <Skeleton key={row} className="h-14 w-full" />
-            ))}
-          </div>
-        ) : isError ? (
-          <div className="grid place-items-center gap-3 rounded-xl border border-dashed p-12 text-center">
-            <p className="font-semibold text-destructive">
-              {services.error instanceof Error ? services.error.message : "تعذّر تحميل الخدمات."}
-            </p>
-            <Button variant="outline" onClick={() => refetch()}>إعادة المحاولة</Button>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="grid place-items-center gap-3 rounded-xl border border-dashed p-12 text-center">
-            <PackageOpen className="size-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
-              {data.length === 0 ? "لا توجد خدمات حتى الآن. أضف خدمتك الأولى." : "لا توجد خدمات تطابق البحث أو التصفية."}
-            </p>
-            {data.length === 0 && <Button onClick={openNew}><Plus />إضافة خدمة</Button>}
-          </div>
-        ) : (
-          <section aria-label="جدول الخدمات" className="overflow-hidden rounded-xl border border-border/70 bg-card/75">
-           
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/40 hover:bg-muted/40">
-                  <TableHead className="min-w-64 text-right">الخدمة</TableHead>
-                  <TableHead className="min-w-28 text-right">الحالة</TableHead>
-                  <TableHead className="min-w-36 text-right">تاريخ الإنشاء</TableHead>
-                  <TableHead className="w-16 text-center">إجراءات</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((service, index) => (
-                  <TableRow
-                    key={service.id}
-                    className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:fill-mode-both"
-                    style={{ animationDelay: `${index * 35}ms` }}
-                  >
-                    <TableCell className="min-w-64 whitespace-normal py-3">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(service)}
-                        aria-label={`تعديل ${service.name}`}
-                        className="group flex w-full items-center gap-3 rounded-lg text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <ServiceImage serviceId={service.id} />
-                        <div className="min-w-0">
-                          <p className="font-semibold transition-colors group-hover:text-primary">
-                            {service.name}
-                          </p>
-                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                            {service.description || "لا يوجد وصف لهذه الخدمة."}
-                          </p>
-                        </div>
-                      </button>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={service.status === "ACTIVE" ? "default" : "secondary"}
-                        className={service.status === "ACTIVE" ? "bg-emerald-600 text-white hover:bg-emerald-600" : ""}
-                      >
-                        {service.status === "ACTIVE" ? "نشطة" : "غير نشطة"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {service.createdAt
-                        ? dateFormatter.format(new Date(service.createdAt))
-                        : "—"}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={`إجراءات ${service.name}`}>
-                            <MoreHorizontal />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => openEdit(service)}>
-                            <Pencil />تعديل الخدمة
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setStatusTarget(service)}>
-                            {service.status === "ACTIVE" ? <CircleSlash2 /> : <CheckCircle2 />}
-                            {service.status === "ACTIVE" ? "تعطيل الخدمة" : "تفعيل الخدمة"}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            variant="destructive"
-                            onClick={() => setDeleteTarget(service)}
-                          >
-                            <Trash2 />حذف من العرض التجريبي
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <StatCard
+              title="الخدمات النشطة"
+              value={activeCount}
+              description="متاحة للعملاء في الطلبات الجديدة"
+              icon={ShieldCheck}
+              tone="success"
+            />
+            <StatCard
+              title="الخدمات غير النشطة"
+              value={inactiveCount}
+              description="غير متاحة للطلبات الجديدة حالياً"
+              icon={ShieldX}
+              tone="muted"
+            />
           </section>
         )}
+
+        <section className="min-w-0 space-y-4">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Wrench className="size-[18px]" />
+              </div>
+              <h2 className="text-lg font-bold">الخدمات المسجلة</h2>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              ابحث عن خدمة أو صفّها حسب حالتها، ويمكنك تعديل بياناتها أو تغيير حالة تفعيلها.
+            </p>
+          </div>
+
+          <ServiceFilters
+            status={status}
+            onStatusChange={(value) => setParam("status", value === "all" ? null : value)}
+            search={search}
+            onSearchChange={(value) => {
+              setSearch(value);
+              setParam("search", value.trim() || null);
+            }}
+          />
+
+          <p className="sr-only" role="status" aria-live="polite">
+            {query.isSuccess ? `${items.length} نتيجة` : ""}
+          </p>
+
+          {query.isLoading ? (
+            <TableSkeleton columns={SERVICES_TABLE_COLUMNS} />
+          ) : query.isError ? (
+            <ErrorState
+              message={toApiError(query.error).message}
+              onRetry={() => void query.refetch()}
+            />
+          ) : items.length === 0 ? (
+            <EmptyState
+              title={filtered ? "لا توجد خدمات تطابق البحث" : "لا توجد خدمات"}
+              hint={
+                filtered
+                  ? "جرّب تغيير كلمة البحث أو التصفية."
+                  : "الخدمات تُهيّأ من الخادم ولا تُنشأ من هذه الواجهة."
+              }
+              action={
+                filtered && (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setSearch("");
+                      setParams(new URLSearchParams(), { replace: true });
+                    }}
+                  >
+                    مسح التصفية
+                  </Button>
+                )
+              }
+            />
+          ) : (
+            <>
+              <ServicesTable
+                items={items}
+                onEdit={setEditing}
+                onToggle={toggle}
+                busy={setActive.isPending}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground">
+                <span>
+                  عرض {items.length.toLocaleString("ar-u-nu-latn")} من{" "}
+                  {(query.data?.total ?? items.length).toLocaleString("ar-u-nu-latn")} خدمة
+                </span>
+                {filtered && (
+                  <span className="rounded-full bg-muted px-3 py-1">
+                    نتائج مفلترة
+                  </span>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+
+        <section
+          aria-labelledby="components-title"
+          className="min-w-0 space-y-4 border-t border-border/70 pt-7"
+        >
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Layers3 className="size-[18px]" />
+              </div>
+              <h2 id="components-title" className="text-lg font-bold">
+                قاموس مكوّنات الخدمات
+              </h2>
+            </div>
+            <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+              المكوّنات التي يدعمها النظام وتُستخدم ضمن إعدادات الخدمات والباقات.
+              يمكنك تعديل أسماء المكوّنات وأوصافها، بينما يبقى الرمز وسلوك المكوّن ثابتين.
+            </p>
+          </div>
+
+          <ServiceComponentsPanel />
+        </section>
       </div>
 
-      {formOpen && !editingId && (
-        <ServiceFormDialog
-          key="new-service"
-          open
-          onOpenChange={closeForm}
-          service={null}
-          onSubmit={saveService}
+      {editing && (
+        <ServiceForm
+          key={String(editing.id)}
+          service={editing}
+          onOpenChange={(open) => !open && setEditing(null)}
+          onSubmit={(patch) => update.mutateAsync({ id: editing.id, patch })}
         />
       )}
-      {editingId && formOpen && editing.data && !editing.isError && (
-        <ServiceFormDialog
-          key={`edit-${editingId}`}
-          open
-          onOpenChange={closeForm}
-          service={editing.data}
-          onSubmit={saveService}
-        />
-      )}
-      {editingId && formOpen && (editing.isLoading || editing.isError || !editing.data) && (
-        <Dialog open onOpenChange={closeForm}>
-          <DialogContent dir="rtl" className="sm:max-w-lg">
-            {editing.isLoading ? (
-              <div className="space-y-4">
-                <Skeleton className="h-6 w-40" />
-                <Skeleton className="h-20 w-full" />
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <DialogHeader>
-                  <DialogTitle>تعذّر تحميل بيانات الخدمة</DialogTitle>
-                  <DialogDescription>حاول مرة أخرى أو أغلق النافذة.</DialogDescription>
-                </DialogHeader>
-                <Button variant="outline" onClick={() => void editing.refetch()}>إعادة المحاولة</Button>
-              </div>
-            )}
-          </DialogContent>
-        </Dialog>
-      )}
 
-      <Dialog open={Boolean(statusTarget)} onOpenChange={(open) => !open && setStatusTarget(null)}>
-        <DialogContent dir="rtl" className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              {statusTarget?.status === "ACTIVE" ? "تعطيل الخدمة؟" : "تفعيل الخدمة؟"}
-            </DialogTitle>
-            <DialogDescription>
-              {statusTarget?.status === "ACTIVE"
-                ? `سيتم إيقاف «${statusTarget.name}» عن الظهور كخدمة نشطة.`
-                : `سيتم تفعيل «${statusTarget?.name}» من جديد.`}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setStatusTarget(null)}>إلغاء</Button>
-            <Button onClick={changeStatus} disabled={updateStatus.isPending}>
-              {updateStatus.isPending ? "جارٍ التحديث..." : "تأكيد"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={Boolean(deleteTarget)} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <DialogContent dir="rtl" className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>حذف الخدمة </DialogTitle>
-            <DialogDescription>
-              سيتم حذف «{deleteTarget?.name}» من بيانات العرض الحالية فقط. لا يوجد مسار حذف لهذه الخدمة في Swagger، ولن يُرسل طلب إلى الباك إند.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteTarget(null)} disabled={deleteService.isPending}>
-              إلغاء
-            </Button>
-            <Button variant="destructive" onClick={confirmDelete} disabled={deleteService.isPending}>
-              <Trash2 />
-              {deleteService.isPending ? "جارٍ الحذف..." : "حذف تجريبي"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={toDisable !== null}
+        onOpenChange={(open) => !open && setToDisable(null)}
+        title="تعطيل الخدمة؟"
+        description={`لن تظهر «${toDisable?.nameAr ?? ""}» للعملاء في الطلبات الجديدة إلى أن تُفعَّل مرة ثانية. الطلبات القائمة لا تتأثر.`}
+        confirmLabel="تعطيل الخدمة"
+        destructive
+        pending={setActive.isPending}
+        onConfirm={() => {
+          if (!toDisable) return;
+          setActive.mutate(
+            { id: toDisable.id, isActive: false },
+            { onSettled: () => setToDisable(null) },
+          );
+        }}
+      />
     </>
   );
 }

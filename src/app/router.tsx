@@ -3,6 +3,7 @@ import { authRoutes, RequireAuth } from "@/features/auth";
 import { overviewRoutes } from "@/features/overview";
 import { servicesRoutes } from "@/features/services";
 import { staffRoutes } from "@/features/staff";
+import { packagesRoutes } from "@/features/packages";
 import NotFoundPage from "./pages/NotFoundPage";
 import { AppShell } from "@/shared/layout/AppShell";
 import { geographyRoutes } from "@/features/geography/routes";
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
           ...pricingRoutes,
           ...boxesRoutes,
           ...usersRoutes,
+          ...packagesRoutes,
         ],
       },
     ],

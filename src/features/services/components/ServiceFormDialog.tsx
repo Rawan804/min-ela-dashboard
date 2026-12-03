@@ -1,11 +1,5 @@
 import { useState } from "react";
-import { ImagePlus, RotateCcw ,Upload , Trash2 } from "lucide-react";
-
-import type {
-  DemoService as Service,
-  DemoServiceInput as ServiceInput,
-  ServiceStatus,
-} from "@/shared/types";
+import type { CreateServiceInput } from "../types";
 import {
   Dialog,
   DialogContent,
@@ -18,281 +12,102 @@ import { Button } from "@/shared/components/Button";
 import { Input } from "@/shared/components/Input";
 import { Label } from "@/shared/components/Label";
 import { Textarea } from "@/shared/components/Textarea";
-import { getCatalogServiceImage, getServiceImage } from "../api/serviceImageSources";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/Select";
 
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  service: Service | null;
-  onSubmit: (
-    data: ServiceInput,
-    image?: string | null,
-    status?: ServiceStatus,
-  ) => Promise<void>;
+  onSubmit: (data: CreateServiceInput) => Promise<void>;
 };
 
-export function ServiceFormDialog({ open, onOpenChange, service, onSubmit }: Props) {
-  const [name, setName] = useState(service?.name ?? "");
-  const [description, setDescription] = useState(service?.description ?? "");
-  const [status, setStatus] = useState<ServiceStatus>(service?.status ?? "ACTIVE");
-  const [image, setImage] = useState<string | null>(null);
-  const [resetImage, setResetImage] = useState(false);
+/** نافذة إضافة خدمة جديدة. التعديل يتم من صفحة تفاصيل الخدمة. */
+export function ServiceFormDialog({ open, onOpenChange, onSubmit }: Props) {
+  const [name, setName] = useState("");
+  const [code, setCode] = useState("");
+  const [description, setDescription] = useState("");
+  const [bookingMode, setBookingMode] = useState("");
   const [error, setError] = useState("");
-  const [imageError, setImageError] = useState("");
   const [loading, setLoading] = useState(false);
-const [fileName, setFileName] = useState("");
-const [isDragging, setIsDragging] = useState(false);
-  const handleImageFile = (file?: File) => {
-  if (!file) return;
-
-  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-    setImageError("يرجى اختيار صورة بصيغة JPG أو PNG أو WebP.");
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    setImageError("حجم الصورة يجب ألا يتجاوز 5 ميغابايت.");
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-    if (typeof reader.result !== "string") {
-      setImageError("تعذّرت قراءة الصورة.");
-      return;
-    }
-
-    setImage(reader.result);
-    setFileName(file.name);
-    setResetImage(false);
-    setImageError("");
-  };
-
-  reader.onerror = () => {
-    setImageError("تعذّرت قراءة الصورة.");
-  };
-
-  reader.readAsDataURL(file);
-};
-
-const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-  handleImageFile(event.target.files?.[0]);
-  event.target.value = "";
-};
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const normalizedName = name.trim();
-    if (!normalizedName) {
-      setError("اسم الخدمة مطلوب.");
+    const normalizedCode = code.trim().toUpperCase();
+
+    if (normalizedName.length < 2 || normalizedName.length > 120) {
+      setError("اسم الخدمة يجب أن يكون من 2 إلى 120 حرفاً.");
       return;
     }
+    if (!/^[A-Z0-9_]{2,40}$/.test(normalizedCode)) {
+      setError("رمز الخدمة: من 2 إلى 40 حرفاً إنكليزياً كبيراً أو أرقاماً أو _ .");
+      return;
+    }
+
     setLoading(true);
     setError("");
     try {
-      await onSubmit(
-        {
-          name: normalizedName,
-          description: description.trim(),
-        },
-        resetImage ? null : image ?? undefined,
-        service ? status : undefined,
-      );
+      await onSubmit({
+        code: normalizedCode,
+        name: normalizedName,
+        description: description.trim(),
+        ...(bookingMode.trim() ? { bookingMode: bookingMode.trim() } : {}),
+      });
+      onOpenChange(false);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "تعذّر حفظ الخدمة.");
+    } finally {
       setLoading(false);
-      return;
     }
-    setLoading(false);
-    onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-     <DialogContent
-  dir="rtl"
-  showCloseButton={false}
-  className="service-form-scroll max-h-[92svh] overflow-y-auto sm:max-w-lg"
->
+      <DialogContent dir="rtl" className="service-form-scroll max-h-[92svh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{service ? "تعديل الخدمة" : "إضافة خدمة جديدة"}</DialogTitle>
+          <DialogTitle>إضافة خدمة جديدة</DialogTitle>
           <DialogDescription>
-            أضف اسم الخدمة ووصفاً مختصراً لها في الكتالوج.
+            تُنشأ الخدمة غير مفعّلة. بعد الإنشاء أضف مكوّناتها ثم فعّلها.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="space-y-2">
             <Label htmlFor="service-name">اسم الخدمة</Label>
+            <Input id="service-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required autoFocus />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="service-code">رمز الخدمة</Label>
             <Input
-              id="service-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
+              id="service-code"
+              dir="ltr"
+              className="text-start font-mono"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder="LAUNDRY"
+              maxLength={40}
+              aria-describedby="service-code-hint"
               required
             />
+            <p id="service-code-hint" className="text-xs text-muted-foreground">
+              حروف إنكليزية كبيرة وأرقام و _ فقط، ولا يمكن تغييره لاحقاً.
+            </p>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="service-description">الوصف (اختياري)</Label>
-            <Textarea
-              id="service-description"
-              rows={4}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-            />
+            <Textarea id="service-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
 
-          {service && (
-            <div className="space-y-2">
-              <Label htmlFor="service-status">حالة الخدمة</Label>
-              <Select
-                value={status}
-                onValueChange={(value) => setStatus(value === "INACTIVE" ? "INACTIVE" : "ACTIVE")}
-                disabled={loading}
-              >
-                <SelectTrigger id="service-status" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ACTIVE">نشطة</SelectItem>
-                  <SelectItem value="INACTIVE">غير نشطة</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+          <div className="space-y-2">
+            <Label htmlFor="service-booking-mode">نمط الحجز (اختياري)</Label>
+            <Input id="service-booking-mode" value={bookingMode} onChange={(e) => setBookingMode(e.target.value)} placeholder="مثال: Scheduled" />
+          </div>
 
-          
-<div className="space-y-3">
-  <Label htmlFor="service-image">صورة الخدمة</Label>
-
-  <div
-    onDragOver={(event) => {
-      event.preventDefault();
-      setIsDragging(true);
-    }}
-    onDragLeave={() => setIsDragging(false)}
-    onDrop={(event) => {
-      event.preventDefault();
-      setIsDragging(false);
-      handleImageFile(event.dataTransfer.files?.[0]);
-    }}
-    className={`relative overflow-hidden rounded-xl border-2 border-dashed p-5 transition-all ${
-      isDragging
-        ? "border-primary bg-primary/5"
-        : "border-border hover:border-primary/50 bg-muted/20"
-    }`}
-  >
-    <input
-      id="service-image"
-      type="file"
-      accept="image/png,image/jpeg,image/webp"
-      onChange={handleImageChange}
-      className="sr-only"
-    />
-
-    <div className="flex flex-col items-center gap-4 sm:flex-row">
-      {/* Image Preview */}
-      <div className="relative shrink-0">
-        <img
-          src={
-            image ??
-            (resetImage || !service
-              ? getCatalogServiceImage(service?.id ?? "")
-              : getServiceImage(service.id))
-          }
-          alt="معاينة صورة الخدمة"
-          className="size-24 rounded-xl border border-border object-cover shadow-sm"
-        />
-
-        {image && (
-          <button
-            type="button"
-            onClick={() => {
-              setImage(null);
-              setFileName("");
-              setImageError("");
-              setResetImage(false);
-            }}
-            className="absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-destructive text-white shadow-md transition hover:scale-105"
-            aria-label="إزالة الصورة المختارة"
-          >
-            <Trash2 className="size-3.5" />
-          </button>
-        )}
-      </div>
-
-      {/* Upload Area */}
-      <div className="min-w-0 flex-1 space-y-2 text-center sm:text-right">
-        <div className="flex items-center justify-center gap-2 sm:justify-start">
-          <Upload className="size-4 text-primary" />
-          <p className="text-sm font-semibold">
-            {image ? "تم اختيار الصورة" : "أضيف صورة الخدمة"}
-          </p>
-        </div>
-
-        <p className="text-xs text-muted-foreground">
-          اسحب الصورة الى هنا ، أو اختار من جهازك
-        </p>
-
-        <label
-          htmlFor="service-image"
-          className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition hover:bg-primary/90"
-        >
-          <ImagePlus className="me-2 size-4" />
-          اختيار صورة
-        </label>
-
-        {image && fileName && (
-          <p className="truncate text-xs text-muted-foreground" dir="ltr">
-            {fileName}
-          </p>
-        )}
-      </div>
-    </div>
-
-    
-  </div>
-
-  {imageError && (
-    <p className="text-xs text-destructive">{imageError}</p>
-  )}
-
-  {service && (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      onClick={() => {
-        setImage(null);
-        setFileName("");
-        setResetImage(true);
-        setImageError("");
-      }}
-    >
-      <RotateCcw className="me-2 size-4" />
-      استعادة الصورة الافتراضية
-    </Button>
-  )}
-</div>
-
-
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-              إلغاء
-            </Button>
-            <Button type="submit" disabled={loading}>
-              {loading ? "جارٍ الحفظ..." : "حفظ الخدمة"}
-            </Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>إلغاء</Button>
+            <Button type="submit" disabled={loading}>{loading ? "جارٍ الحفظ..." : "إضافة الخدمة"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

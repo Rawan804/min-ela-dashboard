@@ -9,4 +9,5 @@ export const paths = {
   pricing: "pricing",
   boxes: "boxes",
   users: "users",
+  packages: "packages",
 } as const;
