@@ -17,7 +17,6 @@ import { ChangeStaffWarehouseDialog } from "../components/ChangeStaffWarehouseDi
 import { RoleGrantsDialog } from "../components/RoleGrantsDialog";
 import { StaffStatusBadge } from "../components/StaffStatusBadge";
 import { StaffAvatar } from "../components/StaffAvatar";
-import { PageScrollFade } from "../components/PageScrollFade";
 import {
   formatNumber,
   fullName,
@@ -100,7 +99,7 @@ export default function StaffDetailsPage() {
     <>
       <div
         dir="rtl"
-        className="flex min-w-0 flex-col gap-5 px-4 pb-24 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 sm:px-6 lg:gap-6 lg:px-8"
+        className="feature-page"
       >
         <nav aria-label="مسار التنقل" className="-mb-2">
           <ol className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -299,7 +298,6 @@ export default function StaffDetailsPage() {
           </>
         )}
 
-        <PageScrollFade />
       </div>
 
       {data && dialog === "role" && (

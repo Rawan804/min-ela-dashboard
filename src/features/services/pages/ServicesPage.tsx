@@ -14,46 +14,12 @@ import { Badge } from "@/shared/components/Badge";
 import { Button } from "@/shared/components/Button";
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { EmptyState, ErrorState, TableSkeleton } from "@/shared/components/ListStates";
+import { StatCard } from "@/shared/components/StatCard";
 import { toApiError } from "@/shared/api";
 import { servicesDataSource } from "@/shared/config/servicesDataSource";
 
 const parseStatus = (value: string | null): ServiceStatusFilter =>
   value === "active" || value === "inactive" ? value : "all";
-
-function StatCard({
-  title,
-  value,
-  description,
-  icon: Icon,
-  tone = "default",
-}: {
-  title: string;
-  value: number;
-  description: string;
-  icon: React.ElementType;
-  tone?: "default" | "success" | "muted";
-}) {
-  const tones = {
-    default: "bg-primary/10 text-primary",
-    success: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    muted: "bg-muted text-muted-foreground",
-  };
-
-  return (
-    <div className="flex min-w-0 items-center gap-4 rounded-2xl border border-border/70 bg-card p-4 sm:p-5">
-      <div className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}>
-        <Icon className="size-5" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-sm text-muted-foreground">{title}</p>
-        <p className="mt-1 text-2xl font-bold tabular-nums">
-          {value.toLocaleString("ar-u-nu-latn")}
-        </p>
-        <p className="mt-1 truncate text-xs text-muted-foreground">{description}</p>
-      </div>
-    </div>
-  );
-}
 
 export default function ServicesPage() {
   const [params, setParams] = useSearchParams();
@@ -107,7 +73,7 @@ export default function ServicesPage() {
     <>
       <div
         dir="rtl"
-        className="mx-auto flex min-w-0 w-full max-w-[1600px] flex-col gap-7 px-4 pb-8 sm:px-6 lg:gap-8 lg:px-8"
+        className="feature-page"
       >
         <PageHeader
           flush
@@ -128,22 +94,22 @@ export default function ServicesPage() {
         {query.isSuccess && (
           <section aria-label="ملخص الخدمات" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <StatCard
-              title="إجمالي الخدمات"
+              label="إجمالي الخدمات"
               value={allItems.length}
-              description="عدد الخدمات المسجلة في النظام"
+              hint="عدد الخدمات المسجلة في النظام"
               icon={Layers3}
             />
             <StatCard
-              title="الخدمات النشطة"
+              label="الخدمات النشطة"
               value={activeCount}
-              description="متاحة للعملاء في الطلبات الجديدة"
+              hint="متاحة للعملاء في الطلبات الجديدة"
               icon={ShieldCheck}
               tone="success"
             />
             <StatCard
-              title="الخدمات غير النشطة"
+              label="الخدمات غير النشطة"
               value={inactiveCount}
-              description="غير متاحة للطلبات الجديدة حالياً"
+              hint="غير متاحة للطلبات الجديدة حالياً"
               icon={ShieldX}
               tone="muted"
             />

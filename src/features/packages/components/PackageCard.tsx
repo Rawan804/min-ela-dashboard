@@ -17,7 +17,11 @@ export function PackageCard({ item, onEdit, onToggle }: Props) {
     <Card className="group/pkg relative h-full gap-0 overflow-hidden border-0 py-0 shadow-none ring-1 ring-border transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
       <div className="relative">
         <CatalogImage fileId={item.imageFileId} alt="" className="aspect-[2/1] w-full rounded-none" />
-        <StatusBadge active={item.isActive} className="absolute start-3 top-3 shadow-sm ring-1 ring-black/5 bg-card text-foreground" />
+        <StatusBadge
+          label={item.isActive ? "نشطة" : "غير نشطة"}
+          tone={item.isActive ? "success" : "muted"}
+          className="absolute start-3 top-3 bg-card text-foreground shadow-sm ring-1 ring-black/5"
+        />
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">

@@ -58,7 +58,12 @@ export function ServicesTable({ items, onEdit, onToggle, busy }: Props) {
               <TableCell className="px-4 text-center tabular-nums">
                 {service.displayOrder.toLocaleString("ar-u-nu-latn")}
               </TableCell>
-              <TableCell className="px-4"><StatusBadge active={service.isActive} /></TableCell>
+              <TableCell className="px-4">
+                <StatusBadge
+                  label={service.isActive ? "نشطة" : "غير نشطة"}
+                  tone={service.isActive ? "success" : "muted"}
+                />
+              </TableCell>
               <TableCell className="px-4 text-end">
                 <RowActionsMenu label={`إجراءات ${service.nameAr}`}>
                   <DropdownMenuItem asChild>

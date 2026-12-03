@@ -1,15 +1,10 @@
-import { Badge } from "@/shared/components/Badge";
+import { StatusBadge } from "@/shared/components/StatusBadge";
 
 type Props = { on: boolean; onLabel: string; offLabel: string };
 
 export function StateBadge({ on, onLabel, offLabel }: Props) {
   return (
-    <Badge
-      variant={on ? "default" : "secondary"}
-      className={on ? "bg-emerald-600 text-white hover:bg-emerald-600" : ""}
-    >
-      {on ? onLabel : offLabel}
-    </Badge>
+    <StatusBadge label={on ? onLabel : offLabel} tone={on ? "success" : "muted"} />
   );
 }
 

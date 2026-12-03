@@ -13,14 +13,23 @@ export function PageHeader({
   flush?: boolean;
 }) {
   return (
-    <div className={"flex flex-wrap items-end justify-between gap-3" + (flush ? "" : " px-4 lg:px-6")}>
-      <div className="space-y-1">
-        <h1 className="text-xl leading-tight md:text-2xl">{title}</h1>
+    <div
+      className={
+        "flex min-w-0 flex-col gap-3 border-b border-border/70 pb-4 sm:flex-row sm:items-end sm:justify-between" +
+        (flush ? "" : " px-4 lg:px-6")
+      }
+    >
+      <div className="min-w-0 space-y-1">
+        <h1 className="font-heading text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+          {title}
+        </h1>
         {description && (
-          <p className="max-w-prose text-sm text-muted-foreground">{description}</p>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
         )}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">{actions}</div>
+      )}
     </div>
   );
 }

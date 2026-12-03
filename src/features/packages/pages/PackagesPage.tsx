@@ -48,7 +48,7 @@ export default function PackagesPage() {
 
   return (
     <>
-      <div dir="rtl" className="flex min-w-0 flex-col gap-5 px-4 pb-6 sm:px-6 lg:gap-6 lg:px-8">
+      <div className="feature-page">
         <PageHeader
           flush
           title="إدارة الباقات"

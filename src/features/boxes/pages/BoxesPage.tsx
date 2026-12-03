@@ -105,7 +105,7 @@ export default function BoxesPage() {
     <>
       <div
         dir="rtl"
-        className="flex min-w-0 flex-col gap-5 px-4 pb-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 sm:px-6 lg:gap-6 lg:px-8"
+        className="feature-page"
       >
         <PageHeader
           flush

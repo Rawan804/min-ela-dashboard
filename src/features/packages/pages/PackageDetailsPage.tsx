@@ -55,7 +55,7 @@ export default function PackageDetailsPage() {
   return (
     <div
       dir="rtl"
-      className="mx-auto flex w-full min-w-0 max-w-[1440px] flex-col gap-6 px-4 pb-8 sm:px-6 lg:gap-7 lg:px-8"
+      className="feature-page"
     >
       {query.isLoading ? (
         <div className="space-y-6">
@@ -99,7 +99,10 @@ export default function PackageDetailsPage() {
                   </Badge>
                 )}
 
-                <StatusBadge active={item.isActive} />
+                <StatusBadge
+                  label={item.isActive ? "نشطة" : "غير نشطة"}
+                  tone={item.isActive ? "success" : "muted"}
+                />
 
                 <Button
                   variant="outline"
@@ -203,7 +206,10 @@ export default function PackageDetailsPage() {
               </Metadata>
 
               <Metadata label="حالة الباقة">
-                <StatusBadge active={item.isActive} />
+                <StatusBadge
+                  label={item.isActive ? "نشطة" : "غير نشطة"}
+                  tone={item.isActive ? "success" : "muted"}
+                />
               </Metadata>
             </div>
           </section>

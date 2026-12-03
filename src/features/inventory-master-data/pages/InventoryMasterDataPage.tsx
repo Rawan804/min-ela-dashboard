@@ -1,7 +1,6 @@
 import { Badge } from "@/shared/components/Badge";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/Tabs";
-import { ScrollFade } from "../components/ScrollFade";
 import { INVENTORY_TABS } from "../constants";
 import { useUpdateParams } from "../hooks/useUpdateParams";
 import { ReasonsTab } from "./ReasonsTab";
@@ -22,7 +21,7 @@ export default function InventoryMasterDataPage() {
 
   return (
     <div dir="rtl"
-      className="flex min-w-0 flex-col gap-5 px-4 pb-16 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 sm:px-6 lg:gap-6 lg:px-8">
+      className="feature-page">
       <PageHeader
         flush
         title="البيانات الأساسية للمخزون"
@@ -43,7 +42,6 @@ export default function InventoryMasterDataPage() {
         </Tabs>
       </div>
       {tab === "warehouses" ? <WarehousesTab /> : <ReasonsTab />}
-      <ScrollFade />
     </div>
   );
 }

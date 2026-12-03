@@ -36,7 +36,7 @@ export default function OverviewPage() {
   const value = (loading: boolean, v?: string) => (loading ? <Skeleton className="h-7 w-16" /> : (v ?? "—"));
 
   return (
-    <div dir="rtl" className="flex min-w-0 flex-col gap-5 px-4 pb-6 sm:px-6 lg:gap-6 lg:px-8">
+    <div className="feature-page">
       <PageHeader
         flush
         title="مركز العمليات"

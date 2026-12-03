@@ -48,7 +48,7 @@ export default function ServiceDetailsPage() {
   return (
     <div
       dir="rtl"
-      className="mx-auto flex min-w-0 w-full max-w-[1600px] flex-col gap-6 px-4 pb-8 sm:px-6 lg:gap-7 lg:px-8"
+      className="feature-page"
     >
       {query.isLoading ? (
         <>
@@ -88,7 +88,10 @@ export default function ServiceDetailsPage() {
                     بيانات تجريبية
                   </Badge>
                 )}
-                <StatusBadge active={service.isActive} />
+                <StatusBadge
+                  label={service.isActive ? "نشطة" : "غير نشطة"}
+                  tone={service.isActive ? "success" : "muted"}
+                />
                 <Button
                   variant="outline"
                   disabled={setActive.isPending}
@@ -199,7 +202,12 @@ export default function ServiceDetailsPage() {
               <InfoTile
                 icon={CalendarDays}
                 label="حالة الخدمة"
-                value={<StatusBadge active={service.isActive} />}
+                value={
+                  <StatusBadge
+                    label={service.isActive ? "نشطة" : "غير نشطة"}
+                    tone={service.isActive ? "success" : "muted"}
+                  />
+                }
               />
             </div>
           </section>

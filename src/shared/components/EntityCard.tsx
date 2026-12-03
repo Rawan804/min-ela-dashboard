@@ -31,7 +31,7 @@ export function EntityCard({ code, title, description, active, href, stats, acti
           <span className="truncate font-mono text-[11px] tracking-wide text-muted-foreground" dir="ltr">
             {code}
           </span>
-          <StatusBadge active={active} />
+          <StatusBadge label={active ? "نشطة" : "غير نشطة"} tone={active ? "success" : "muted"} />
         </div>
 
         <h3 className="text-base leading-6 font-semibold">

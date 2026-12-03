@@ -1,7 +1,6 @@
 import { Badge } from "@/shared/components/Badge";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/Tabs";
-import { ScrollFade } from "../components/ScrollFade";
 import { useUpdateParams } from "../hooks/useUpdateParams";
 import { RatesTab } from "./RatesTab";
 import { TaxRatesTab } from "./TaxRatesTab";
@@ -18,7 +17,7 @@ export default function PricingPage() {
 
   return (
     <div dir="rtl"
-      className="flex min-w-0 flex-col gap-5 px-4 pb-16 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 sm:px-6 lg:gap-6 lg:px-8">
+      className="feature-page">
       <PageHeader
         flush
         title="التسعير"
@@ -38,7 +37,6 @@ export default function PricingPage() {
         </Tabs>
       </div>
       {tab === "rates" ? <RatesTab /> : <TaxRatesTab />}
-      <ScrollFade />
     </div>
   );
 }

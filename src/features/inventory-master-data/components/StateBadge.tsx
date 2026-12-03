@@ -1,14 +1,10 @@
 import { Badge } from "@/shared/components/Badge";
+import { StatusBadge } from "@/shared/components/StatusBadge";
 import { REASON_TYPE_LABELS } from "../constants";
 import type { ReasonType } from "../types";
 
 export const ActiveBadge = ({ active }: { active: boolean }) => (
-  <Badge
-    variant={active ? "default" : "secondary"}
-    className={active ? "bg-emerald-600 text-white hover:bg-emerald-600" : ""}
-  >
-    {active ? "مفعّل" : "معطّل"}
-  </Badge>
+  <StatusBadge label={active ? "مفعّل" : "معطّل"} tone={active ? "success" : "muted"} />
 );
 
 export const ReasonTypeBadge = ({ type }: { type: ReasonType }) => (

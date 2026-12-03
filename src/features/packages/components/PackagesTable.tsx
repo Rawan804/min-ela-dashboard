@@ -54,7 +54,12 @@ export function PackagesTable({ items, onEdit, onToggle }: Props) {
                 </TableCell>
                 <TableCell className="px-4"><span className="block truncate">{categoryLabel(item.propertyCategory)}</span></TableCell>
                 <TableCell className="px-4 text-center tabular-nums">{item.displayOrder.toLocaleString("ar-u-nu-latn")}</TableCell>
-                <TableCell className="px-4"><StatusBadge active={item.isActive} /></TableCell>
+                <TableCell className="px-4">
+                  <StatusBadge
+                    label={item.isActive ? "نشطة" : "غير نشطة"}
+                    tone={item.isActive ? "success" : "muted"}
+                  />
+                </TableCell>
                 <TableCell className="px-4 text-end">
                   <RowActionsMenu label={`إجراءات ${item.nameAr}`}>
                     <DropdownMenuItem asChild><Link to={href}><Eye />عرض التفاصيل والمكوّنات</Link></DropdownMenuItem>

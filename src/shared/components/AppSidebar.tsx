@@ -45,7 +45,6 @@ const groups: { label: string; items: NavItem[] }[] = [
     label: "إعدادات المنصة",
     items: [
       { title: "الخدمات ", url: "/services", icon: Package, perm: "pricing.manage" },
-            { title: "الأسعار ", url: "/pricing", icon:CircleDollarSignIcon, perm: "pricing.manage" },
       { title: "الصناديق", url: "/boxes", icon: PackageOpen, perm: "pricing.manage" },
       { title: "الباقات", url: "/packages", icon: Boxes, perm: "pricing.manage" },
       { title: "الموظفون", url: "/staff", icon: Users, perm: "pricing.manage" },

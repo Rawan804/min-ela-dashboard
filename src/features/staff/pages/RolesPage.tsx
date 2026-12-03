@@ -3,7 +3,6 @@ import { ChevronLeft, Lock, ShieldCheck, UserRound } from "lucide-react";
 import { useRoles } from "../hooks/useStaff";
 import { RoleGrantsDialog } from "../components/RoleGrantsDialog";
 import { PermissionsRegistry } from "../components/PermissionsRegistry";
-import { PageScrollFade } from "../components/PageScrollFade";
 import { permissionScopeLabels, roleMeta, roleRequiresWarehouse } from "../constants";
 import type { Role } from "../types";
 import { toApiError } from "@/shared/api";
@@ -26,7 +25,7 @@ export default function RolesPage() {
     <>
       <div
         dir="rtl"
-        className="flex min-w-0 flex-col gap-5 px-4 pb-24 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 sm:px-6 lg:gap-6 lg:px-8"
+        className="feature-page"
       >
         <PageHeader
           flush
@@ -133,7 +132,6 @@ export default function RolesPage() {
           </section>
         )}
 
-        <PageScrollFade />
       </div>
 
       {selected && (

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { Outlet } from "react-router-dom";
 import { AppSidebar } from "@/shared/components/AppSidebar";
 import MovingScrollRoad from "@/shared/components/MovingScrollRoad";
+import { PageScrollFade } from "@/shared/components/PageScrollFade";
 import { SiteHeader } from "@/shared/components/SiteHeader";
 import { SidebarInset, SidebarProvider } from "@/shared/components/Sidebar";
 
@@ -26,6 +27,7 @@ export function AppShell() {
             </div>
           </div>
         </div>
+        <PageScrollFade />
       </SidebarInset>
     </SidebarProvider>
   );

@@ -31,7 +31,6 @@ import { StaffStatusBadge } from "../components/StaffStatusBadge";
 import { StaffAvatar } from "../components/StaffAvatar";
 import { StatusSelect } from "../components/StatusSelect";
 import { WarehouseSelect } from "../components/WarehouseSelect";
-import { PageScrollFade } from "../components/PageScrollFade";
 import {
   PAGE_SIZE,
   SEARCH_DEBOUNCE_MS,
@@ -240,7 +239,7 @@ export default function StaffPage() {
     <>
       <div
         dir="rtl"
-        className="flex min-w-0 flex-col gap-5 px-4 pb-24 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 sm:px-6 lg:gap-6 lg:px-8"
+        className="feature-page"
       >
         <PageHeader
           flush
@@ -503,7 +502,6 @@ export default function StaffPage() {
           </section>
         )}
 
-        <PageScrollFade />
       </div>
 
       {formOpen && (

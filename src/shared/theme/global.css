@@ -9,6 +9,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
+[data-hide-scrollbar] {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+[data-hide-scrollbar]::-webkit-scrollbar {
+  display: none;
+}
+
 /* ───────── Brand: من إلى ─────────
    navy  #182D40   cream #F5EBDD   coral #E94F37   cyan #76C9D5   */
 :root {
@@ -199,6 +208,31 @@
 
   @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+.feature-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1600px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 0 1rem 0.5rem;
+  direction: rtl;
+}
+
+@media (min-width: 640px) {
+  .feature-page {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .feature-page {
+    gap: 2rem;
+    padding-inline: 2rem;
   }
 }
 
