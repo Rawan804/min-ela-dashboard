@@ -4,8 +4,10 @@ import {
   Package,
   Boxes,
   Users,
+  ShieldCheck,
   ScrollText,
   LogOut,
+  MapPin,
   type LucideIcon,
   CircleDollarSignIcon,
 } from "lucide-react";
@@ -44,8 +46,10 @@ const groups: { label: string; items: NavItem[] }[] = [
       { title: "الخدمات ", url: "/services", icon: Package, perm: "pricing.manage" },
             { title: "الأسعار ", url: "/pricing", icon:CircleDollarSignIcon, perm: "pricing.manage" },
       { title: "الباقات", url: "/packages", icon: Boxes, soon: true },
-      { title: "المستخدمون والأدوار", url: "/users", icon: Users, soon: true },
+      { title: "الموظفون", url: "/staff", icon: Users, perm: "pricing.manage" },
+      { title: "الأدوار", url: "/roles", icon: ShieldCheck, perm: "pricing.manage" },
       { title: "سجل التدقيق", url: "/audit", icon: ScrollText, soon: true },
+      { title: "الجغرافيا", url: "/geography", icon: MapPin, perm: "pricing.manage" },
     ],
   },
 ];

@@ -2,8 +2,10 @@ import { createBrowserRouter } from "react-router-dom";
 import { authRoutes, RequireAuth } from "@/features/auth";
 import { overviewRoutes } from "@/features/overview";
 import { servicesRoutes } from "@/features/services";
+import { staffRoutes } from "@/features/staff";
 import NotFoundPage from "./pages/NotFoundPage";
 import { AppShell } from "@/shared/layout/AppShell";
+import { geographyRoutes } from "@/features/geography/routes";
 
 export const router = createBrowserRouter([
   ...authRoutes,
@@ -15,6 +17,8 @@ export const router = createBrowserRouter([
         children: [
           ...overviewRoutes,
           ...servicesRoutes,
+          ...staffRoutes,
+          ...geographyRoutes,
         ],
       },
     ],

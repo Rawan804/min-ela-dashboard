@@ -1,0 +1,23 @@
+/* Hides scrollbars. The fade overlays (ScrollFade / PageScrollFade) tell the user there is more. */
+.staff-no-scrollbar,
+.staff-no-scrollbar * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.staff-no-scrollbar::-webkit-scrollbar,
+.staff-no-scrollbar *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Added to the page scroller (and html / body) while a Staff page is mounted. */
+.staff-hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.staff-hide-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
