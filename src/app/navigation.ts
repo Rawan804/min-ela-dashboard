@@ -5,4 +5,5 @@ export const paths = {
   staff: "staff",
   roles: "roles",
   geography: "geography",
+  inventory: "inventory",
 } as const;
