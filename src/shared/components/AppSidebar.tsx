@@ -50,6 +50,7 @@ const groups: { label: string; items: NavItem[] }[] = [
       { title: "الأدوار", url: "/roles", icon: ShieldCheck, perm: "pricing.manage" },
       { title: "سجل التدقيق", url: "/audit", icon: ScrollText, soon: true },
       { title: "الجغرافيا", url: "/geography", icon: MapPin, perm: "pricing.manage" },
+      { title: "المخزن", url: "/inventory", icon: Boxes, perm: "pricing.manage" },
     ],
   },
 ];
