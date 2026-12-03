@@ -8,6 +8,8 @@ import { AppShell } from "@/shared/layout/AppShell";
 import { geographyRoutes } from "@/features/geography/routes";
 import { inventoryMasterDataRoutes } from "@/features/inventory-master-data";
 import { pricingRoutes } from "@/features/pricing";
+import { boxesRoutes } from "@/features/boxes/routes";
+import { usersRoutes } from "@/features/users";
 
 export const router = createBrowserRouter([
   ...authRoutes,
@@ -22,7 +24,9 @@ export const router = createBrowserRouter([
           ...staffRoutes,
           ...geographyRoutes,
           ...inventoryMasterDataRoutes,
-          ...pricingRoutes
+          ...pricingRoutes,
+          ...boxesRoutes,
+          ...usersRoutes,
         ],
       },
     ],
