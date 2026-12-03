@@ -6,4 +6,5 @@ export const paths = {
   roles: "roles",
   geography: "geography",
   inventory: "inventory",
+  pricing: "pricing",
 } as const;

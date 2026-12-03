@@ -51,6 +51,7 @@ const groups: { label: string; items: NavItem[] }[] = [
       { title: "سجل التدقيق", url: "/audit", icon: ScrollText, soon: true },
       { title: "الجغرافيا", url: "/geography", icon: MapPin, perm: "pricing.manage" },
       { title: "المخزن", url: "/inventory", icon: Boxes, perm: "pricing.manage" },
+      { title: "التسعير", url: "/pricing", icon: CircleDollarSignIcon, perm: "pricing.manage" },
     ],
   },
 ];
