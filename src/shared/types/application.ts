@@ -16,7 +16,7 @@ export type LoginInput = { email: string; password: string };
 
 export type DemoService = ApiService & { id: string; code: string; name: string };
 
-export type DemoBox = Omit<ApiBox, "id" | "boxNumber" | "status" | "createdAt"> & {
+export type DemoBox = Omit<ApiBox, "id" | "boxNumber" | "status" | "createdAt" | "qrCode" | "batchId"> & {
   id: string;
   boxNumber: string;
   status: NonNullable<ApiBox["status"]>;

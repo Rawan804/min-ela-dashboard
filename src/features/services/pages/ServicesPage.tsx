@@ -1,7 +1,7 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Layers3, Search, ShieldCheck, ShieldX, Wrench } from "lucide-react";
+import { Layers3, ShieldCheck, ShieldX, Wrench } from "lucide-react";
 import { useServices } from "../hooks/useServices";
 import { useServiceMutations } from "../hooks/useServiceMutations";
 import type { ServiceDto } from "../api/services.types";

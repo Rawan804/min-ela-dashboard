@@ -1,5 +1,11 @@
-import { packageFurnitureAreas } from "./api/packages.mock";
 import type { MovingPackage, PackageFeature } from "./types";
+
+const packageFurnitureAreas: Record<MovingPackage["disassemblyAreas"][number], string> = {
+  BEDROOMS: "غرف النوم",
+  LIVING_ROOM: "غرفة المعيشة",
+  KITCHEN: "المطبخ",
+  OTHER: "قطع أخرى",
+};
 
 export function getPackageFeatures(item: MovingPackage): PackageFeature[] {
   return [

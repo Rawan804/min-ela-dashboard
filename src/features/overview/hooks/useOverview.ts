@@ -1,4 +1,4 @@
-import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { overviewQueryKeys } from "../api/overview.api";
 import { BOX_STATUSES, ORDER_STATUSES, STAFF_ROLES, type BoxStatus, type OrderRow, type OrderStatus, type StaffRole } from "../api/overview.types";
 import { overviewRepository } from "@/shared/config/overviewDataSource";

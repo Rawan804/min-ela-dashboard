@@ -205,12 +205,12 @@ export type CreateDepositSettingsRequest = {
 export type UserStatus = ServiceStatus;
 
 export type User = {
-  id?: string;
-  fullName?: string;
-  email?: string;
+  id: string;
+  fullName: string;
+  email: string;
   phone?: string;
-  role?: Role;
-  status?: UserStatus;
+  role: Role;
+  status: UserStatus;
   createdAt?: string;
 };
 
@@ -239,8 +239,8 @@ export type UpdateUserStatusRequest = {
 };
 
 export type Role = {
-  id?: string;
-  name?: string;
+  id: string;
+  name: string;
   displayName?: string;
 };
 
@@ -251,12 +251,12 @@ export type Permission = {
 };
 
 export type Box = {
-  id?: string;
-  boxNumber?: string;
-  qrCode?: string;
-  status?: BoxStatus;
-  batchId?: string | null;
-  createdAt?: string;
+  id: string;
+  boxNumber: string;
+  qrCode: string;
+  status: BoxStatus;
+  batchId: string | null;
+  createdAt: string;
 };
 
 export type BoxListQuery = PaginationQuery & {
@@ -270,16 +270,16 @@ export type CreateBoxBatchRequest = {
 };
 
 export type CreateBoxBatchResponse = {
-  batchId?: string;
-  createdCount?: number;
-  boxes?: Box[];
+  batchId: string;
+  createdCount: number;
+  boxes: Box[];
 };
 
 export type BoxStatusHistory = {
   id?: string;
   boxId?: string;
   oldStatus?: BoxStatus;
-  newStatus?: BoxStatus;
+  newStatus: BoxStatus;
   changedBy?: string;
   bookingId?: string | null;
   reason?: string;
