@@ -25,7 +25,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
 } from "@/shared/components/Sidebar";
 
 type NavItem = {
@@ -50,7 +49,6 @@ const groups: { label: string; items: NavItem[] }[] = [
       { title: "الموظفون", url: "/staff", icon: Users, perm: "pricing.manage" },
       { title: "الأدوار", url: "/roles", icon: ShieldCheck, perm: "pricing.manage" },
       { title: "المستخدمون", url: "/users", icon: Users, perm: "pricing.manage" },
-      { title: "سجل التدقيق", url: "/audit", icon: ScrollText, soon: true },
       { title: "الجغرافيا", url: "/geography", icon: MapPin, perm: "pricing.manage" },
       { title: "المخزن", url: "/inventory", icon: Boxes, perm: "pricing.manage" },
       { title: "التسعير", url: "/pricing", icon: CircleDollarSignIcon, perm: "pricing.manage" },
@@ -83,10 +81,10 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const initial = (user?.name ?? "م").trim().charAt(0);
 
   return (
-    <Sidebar side="right" collapsible="icon" {...props}>
-      <SidebarHeader className="px-4 py-5">
+    <Sidebar side="right" collapsible="icon" {...props} expandOnHover>
+      <SidebarHeader className="px-4 py-5 group-data-[collapsible=icon]:px-0.5">
         <div className="flex items-center gap-3">
-          <BrandLogo className="size-10 group-data-[collapsible=icon]:size-8" />
+          <BrandLogo className="size-10" />
           <div className="leading-tight group-data-[collapsible=icon]:hidden">
             <p className="font-heading text-base font-bold text-sidebar-foreground">من إلى</p>
             <p className="text-xs text-sidebar-foreground/60">لوحة الإدارة والتشغيل</p>
@@ -174,7 +172,6 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   );
 }

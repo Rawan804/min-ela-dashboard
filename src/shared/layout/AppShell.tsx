@@ -9,6 +9,7 @@ import { SidebarInset, SidebarProvider } from "@/shared/components/Sidebar";
 export function AppShell() {
   return (
     <SidebarProvider
+      defaultOpen={false}
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 68)",

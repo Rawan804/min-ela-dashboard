@@ -1,12 +1,19 @@
 import { Link } from "react-router-dom";
-import { Eye, Pencil, Power, PowerOff } from "lucide-react";
+import { Building2, Eye, House, Package, Pencil, Power, PowerOff, Sparkles, UsersRound } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import type { PackageDto } from "../api/packages.types";
 import { categoryLabel } from "./packageDisplay";
-import { CatalogImage } from "@/features/files/components/CatalogImage";
 import { StatusBadge } from "@/shared/components/StatusBadge";
 import { RowActionsMenu } from "@/shared/components/RowActionsMenu";
 import { DropdownMenuItem } from "@/shared/components/DropdownMenu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/Table";
+
+const packageIcons: Record<string, LucideIcon> = {
+  FULL_STUDIO: House,
+  FULL_FAMILY: UsersRound,
+  FULL_OFFICE: Building2,
+  FULL_PREMIUM: Sparkles,
+};
 
 type Props = {
   items: PackageDto[];
@@ -41,11 +48,15 @@ export function PackagesTable({ items, onEdit, onToggle }: Props) {
         <TableBody>
           {items.map((item) => {
             const href = `/packages/${encodeURIComponent(String(item.id))}`;
+            const PackageIcon = packageIcons[item.code] ?? Package;
+
             return (
               <TableRow key={String(item.id)} className="h-16">
                 <TableCell className="px-4">
                   <Link to={href} className="flex items-center gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <CatalogImage fileId={item.imageFileId} alt={item.nameAr} className="size-10 rounded-lg" />
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <PackageIcon className="size-5" aria-hidden="true" />
+                    </span>
                     <span className="min-w-0">
                       <span className="block truncate font-semibold hover:text-primary">{item.nameAr}</span>
                       <span className="block truncate font-mono text-xs text-muted-foreground" dir="ltr">{item.code}</span>

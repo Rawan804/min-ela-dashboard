@@ -118,7 +118,6 @@ const registry: [string, string][] = [
   ["user.view", "عرض الحسابات"],
   ["user.status", "تغيير حالة الحسابات"],
   ["role.view", "عرض الأدوار والصلاحيات"],
-  ["audit.view", "عرض سجل التدقيق"],
   ["geography.view", "عرض البيانات الجغرافية"],
   ["geography.manage", "إدارة البيانات الجغرافية"],
   ["warehouse.view", "عرض المستودعات"],

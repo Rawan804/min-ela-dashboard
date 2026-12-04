@@ -87,7 +87,6 @@ export const permissionGroupLabels: Record<string, string> = {
   staff: "الموظفون",
   user: "الحسابات",
   role: "الأدوار والصلاحيات",
-  audit: "سجل التدقيق",
   geography: "البيانات الجغرافية",
   warehouse: "المستودعات",
   team: "الفرق",
